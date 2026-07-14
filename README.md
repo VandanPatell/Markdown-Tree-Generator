@@ -14,6 +14,7 @@ Unlike other tree generators, **Markdown Tree Generator** supports a project-spe
 - 📄 Output is formatted as a Markdown `text` code block, perfect for README files.
 - 🔤 Directories are listed before files.
 - 🔠 Alphabetically sorted output.
+- 🛠️ Use the Copy Markdown to directly copy your structured markdown to clipboard.
 - 🎯 Supports ignoring:
   - Folder names anywhere in the tree
   - Specific paths relative to the selected folder

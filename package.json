@@ -1,9 +1,15 @@
 {
   "name": "markdown-tree-generator",
-  "displayName": "Markdown Tree generator",
-  "description": "This is simple folder structure genrator that allows you to ignore any folders that you wish ",
-  "version": "0.0.1",
+  "displayName": "Markdown DirTree generator",
+  "description": "Beautiful directory trees for your README — with project-specific ignore support",
+  "version": "0.0.2",
+  "publisher": "VandanSojitra",
   "license": "MIT",
+  "icon": "Icons/icon_large.png",
+  "galleryBanner": {
+    "color": "#1e1e2e",
+    "theme": "dark"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/VandanPatell/Markdown-Tree-Generator.git"
@@ -20,20 +26,22 @@
     "commands": [
       {
         "command": "markdownTree.generate",
-        "title": "Generate Markdown Tree"
+        "title": "Generate Markdown DirTree"
       },
       {
         "command": "markdownTree.copy",
-        "title": "Copy Markdown Tree"
-      },
-      {
-        "command": "markdownTree.save"
+        "title": "Copy Markdown DirTree"
       }
     ],
     "menus": {
       "explorer/context": [
         {
           "command": "markdownTree.generate",
+          "when": "explorerResourceIsFolder",
+          "group": "navigation"
+        },
+        {
+          "command": "markdownTree.copy",
           "when": "explorerResourceIsFolder",
           "group": "navigation"
         }

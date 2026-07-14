@@ -12,15 +12,8 @@ async function generateTree(rootPath) {
 
     const output = [];
 
-    output.push("# Directory Tree");
-    output.push("");
-    output.push("```text");
     output.push(`${path.basename(rootPath)}/`);
-
     walk(rootPath, rootPath, "", output, ignoreSet);
-
-    output.push("```");
-
     return output.join("\n");
 }
 
