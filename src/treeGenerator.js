@@ -31,7 +31,7 @@ async function generateTree(rootPath) {
 }
 
 /**
- * Reads .dirtreeignore and combines with defaults
+ * Reads .dirtreeignore
  */
 function readIgnoreFile(rootPath) {
     const ignorePath = path.join(rootPath, ".dirtreeignore");
@@ -51,7 +51,7 @@ function readIgnoreFile(rootPath) {
 }
 
 /**
- * Recursively walks the directory.
+ * Recursively walks the directory with improved ignore logic
  */
 function walk(rootPath, currentDir, prefix, output, ignoreRules) {
 
@@ -59,27 +59,23 @@ function walk(rootPath, currentDir, prefix, output, ignoreRules) {
 
     entries = entries.filter(entry => {
 
-        // Always skip .dirtreeignore
-        if (entry.name === ".dirtreeignore") {
-            return false;
-        }
+        if (entry.name === ".dirtreeignore") return false;
 
         const fullPath = path.join(currentDir, entry.name);
-        const relativePath = path.relative(rootPath, fullPath).replace(/\\/g, "/");
+        let relativePath = path.relative(rootPath, fullPath).replace(/\\/g, "/");
 
-        // Check ignore rules for both files and directories
+        // Check every ignore rule
         for (const rule of ignoreRules) {
-            if (rule.startsWith("/")) {
-                // Root-relative rule (e.g. /src/temp.js or /dist/)
-                const target = rule.substring(1);
-                if (relativePath === target || relativePath === target.replace(/\/$/, '')) {
-                    return false;
-                }
-            } else {
-                // Simple name match (e.g. "node_modules", "*.log", "config.json")
-                if (entry.name === rule || rule === "*") {
-                    return false;
-                }
+            const cleanRule = rule.replace(/\/$/, ''); // remove trailing slash if present
+
+            // Root-relative path match (e.g. backend/src/config)
+            if (relativePath === cleanRule || relativePath.startsWith(cleanRule + '/')) {
+                return false;
+            }
+
+            // Simple name match (anywhere in tree)
+            if (entry.name === cleanRule) {
+                return false;
             }
         }
 
