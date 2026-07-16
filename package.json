@@ -2,7 +2,7 @@
   "name": "markdown-tree-generator",
   "displayName": "Markdown DirTree generator",
   "description": "Beautiful directory trees for your README — with project-specific ignore support",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "publisher": "VandanSojitra",
   "license": "MIT",
   "icon": "Icons/icon_large.png",
@@ -31,6 +31,10 @@
       {
         "command": "markdownTree.copy",
         "title": "Copy Markdown DirTree"
+      },
+      {
+        "command": "markdownTree.createIgnore",
+        "title": "Create .dirtreeignore from Selection"
       }
     ],
     "menus": {
@@ -44,6 +48,17 @@
           "command": "markdownTree.copy",
           "when": "explorerResourceIsFolder",
           "group": "navigation"
+        },
+        {
+          "command": "markdownTree.createIgnore",
+          "when": "explorerResourceIsFolder || explorerResourceIsFile",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "markdownTree.createIgnore",
+          "when": "false"
         }
       ]
     }

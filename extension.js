@@ -44,7 +44,7 @@ const { generateTree } = require("./src/treeGenerator");
 
 function activate(context) {
 
-	// Generate Markdown Tree Command
+    // Generate Markdown Tree Command
     const generateDisposable = vscode.commands.registerCommand(
         "markdownTree.generate",
         async (uri) => {
@@ -58,8 +58,98 @@ function activate(context) {
             await generateMarkdownTree(uri, true);
         });
 
+    // Add this along with your other commands
+    const createIgnoreDisposable = vscode.commands.registerCommand(
+        "markdownTree.createIgnore",
+        async (uri, selectedUris) => {
+            try {
+                let itemsToIgnore = [];
+
+                // Handle multiple selection
+                const uris = selectedUris || (uri ? [uri] : []);
+
+                if (uris.length === 0) {
+                    vscode.window.showErrorMessage("No files or folders selected.");
+                    return;
+                }
+
+                // Get workspace root
+                const workspaceFolders = vscode.workspace.workspaceFolders;
+                if (!workspaceFolders || workspaceFolders.length === 0) {
+                    vscode.window.showErrorMessage("Please open a workspace folder first.");
+                    return;
+                }
+
+                const rootUri = workspaceFolders[0].uri;
+                const rootPath = rootUri.fsPath;
+
+                // Read existing .dirtreeignore to avoid duplicates
+                const ignoreUri = vscode.Uri.joinPath(rootUri, '.dirtreeignore');
+                const existingIgnores = new Set();
+
+                try {
+                    const file = await vscode.workspace.fs.readFile(ignoreUri);
+                    const content = Buffer.from(file).toString('utf8');
+                    content.split(/\r?\n/)
+                        .map(line => line.trim())
+                        .filter(line => line.length > 0 && !line.startsWith('#'))
+                        .forEach(line => existingIgnores.add(line));
+                } catch (e) {
+                    // File doesn't exist - that's okay
+                }
+
+                // Process selected items
+                for (const selectedUri of uris) {
+                    const fullPath = selectedUri.fsPath;
+                    let relativePath = vscode.workspace.asRelativePath(fullPath, false);
+
+                    // Add trailing slash for directories
+                    const stat = await vscode.workspace.fs.stat(selectedUri);
+                    // if (stat.type === vscode.FileType.Directory) {
+                    //     relativePath = relativePath.replace(/\/?$/, '/') + '/';
+                    // }
+
+                    // Add only if not already ignored
+                    if (!existingIgnores.has(relativePath)) {
+                        itemsToIgnore.push(relativePath);
+                        // existingIgnores.add(relativePath); // Prevent duplicates in same operation
+                    }
+                }
+
+                if (itemsToIgnore.length === 0) {
+                    vscode.window.showInformationMessage("All selected items are already in .dirtreeignore.");
+                    return;
+                }
+
+                const newContent = itemsToIgnore.join('\n');
+
+                let finalContent = '';
+                if (existingIgnores.size > itemsToIgnore.length) {
+                    // Rebuild from existing + new
+                    finalContent = Array.from(existingIgnores).join('\n') + '\n' + newContent;
+                } else {
+                    finalContent = newContent;
+                }
+
+                await vscode.workspace.fs.writeFile(
+                    ignoreUri,
+                    Buffer.from(finalContent.trim() + '\n', 'utf8')
+                );
+
+                vscode.window.showInformationMessage(
+                    `✅ Added ${itemsToIgnore.length} new item(s) to .dirtreeignore`
+                );
+
+            } catch (error) {
+                console.error(error);
+                vscode.window.showErrorMessage("Failed to create/update .dirtreeignore: " + error.message);
+            }
+        });
+
+
     context.subscriptions.push(generateDisposable);
     context.subscriptions.push(copyDisposable);
+    context.subscriptions.push(createIgnoreDisposable);
 }
 
 async function generateMarkdownTree(uri, copyToClipboard = false) {
@@ -102,6 +192,6 @@ async function generateMarkdownTree(uri, copyToClipboard = false) {
 function deactivate() { }
 
 module.exports = {
-	activate,
-	deactivate
+    activate,
+    deactivate
 };
