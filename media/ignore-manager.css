@@ -1,0 +1,56 @@
+body {
+    font-family: var(--vscode-font-family);
+    color: var(--vscode-foreground);
+    background: var(--vscode-editor-background);
+    padding: 16px;
+}
+input,select {
+    background: var(--vscode-input-background);
+    color: var(--vscode-input-foreground);
+    border: 1px solid var(--vscode-input-border);
+    padding: 6px;
+}
+button {
+    background: var(--vscode-button-background);
+    color: var(--vscode-button-foreground);
+    border: 0;
+    padding: 6px 10px;
+    cursor: pointer;
+}
+button:focus-visible,input:focus-visible,select:focus-visible {
+    outline: 2px solid var(--vscode-focusBorder);
+}
+.bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 14px 0;
+}
+.hint,small {
+    color: var(--vscode-descriptionForeground);
+}
+ul {
+    list-style: none;
+    padding: 0;
+}
+li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--vscode-panel-border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+li div {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+small {
+    display: block;
+    margin-top: 4px;
+}
+#pattern {
+    flex: 1;
+}
+h1 {
+    font-size: 22px;
+}

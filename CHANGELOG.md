@@ -1,9 +1,14 @@
-# Change Log
+# Changelog
 
-All notable changes to the "markdown-tree-generator" extension will be documented in this file.
+## 0.1.0 — 2026-10-17
 
-Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
+- Add an interactive tree preview with collapsible folders and Markdown export actions.
+- Add a visual ignore manager with explanations, restore actions, and root Git ignore support.
+- Group Explorer commands in one submenu.
+- Separate command, core, panel, platform, and webview modules.
+- Add strict linting, automated tests, CI, and release packaging checks.
+- Bound asynchronous folder traversal and protect unsaved ignore documents.
 
-## [Unreleased]
+## 0.0.3
 
-- Initial release
+- Generate and copy directory trees with project-specific ignore support.

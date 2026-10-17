@@ -2,7 +2,7 @@
   "name": "markdown-tree-generator",
   "displayName": "Markdown DirTree generator",
   "description": "Beautiful directory trees for your README — with project-specific ignore support",
-  "version": "0.0.3",
+  "version": "0.1.0",
   "publisher": "VandanSojitra",
   "license": "MIT",
   "icon": "Icons/icon_large.png",
@@ -21,9 +21,30 @@
     "Other"
   ],
   "activationEvents": [],
-  "main": "./extension.js",
+  "main": "./dist/extension.js",
   "contributes": {
+    "configuration": {
+      "title": "Markdown Tree Generator",
+      "properties": {
+        "markdownTree.respectGitignore": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "Apply the workspace root .gitignore before .dirtreeignore rules. Nested .gitignore files are not read."
+        }
+      }
+    },
     "commands": [
+      {
+        "command": "markdownTree.manageIgnores",
+        "title": "Visual Ignore Manager",
+        "category": "Markdown Tree Generator"
+      },
+      {
+        "command": "markdownTree.preview",
+        "title": "Interactive Tree Preview",
+        "category": "Markdown Tree Generator"
+      },
       {
         "command": "markdownTree.generate",
         "title": "Generate Markdown DirTree"
@@ -37,22 +58,44 @@
         "title": "Create .dirtreeignore from Selection"
       }
     ],
+    "submenus": [
+      {
+        "id": "markdownTree.actions",
+        "label": "Markdown Tree Generator"
+      }
+    ],
     "menus": {
       "explorer/context": [
         {
+          "submenu": "markdownTree.actions",
+          "when": "resourceScheme == file",
+          "group": "7_modification@20"
+        }
+      ],
+      "markdownTree.actions": [
+        {
+          "command": "markdownTree.manageIgnores",
+          "group": "3_ignore@2"
+        },
+        {
+          "command": "markdownTree.preview",
+          "when": "explorerResourceIsFolder",
+          "group": "1_preview@1"
+        },
+        {
           "command": "markdownTree.generate",
           "when": "explorerResourceIsFolder",
-          "group": "navigation"
+          "group": "2_output@1"
         },
         {
           "command": "markdownTree.copy",
           "when": "explorerResourceIsFolder",
-          "group": "navigation"
+          "group": "2_output@2"
         },
         {
           "command": "markdownTree.createIgnore",
-          "when": "explorerResourceIsFolder || explorerResourceIsFile",
-          "group": "navigation"
+          "when": "resourceScheme == file",
+          "group": "3_ignore@1"
         }
       ],
       "commandPalette": [
@@ -64,20 +107,48 @@
     }
   },
   "scripts": {
-    "lint": "eslint .",
-    "pretest": "npm run lint",
-    "test": "vscode-test"
+    "lint": "eslint . --max-warnings 0",
+    "test": "node --test test/unit/*.test.cjs",
+    "build": "webpack --mode production",
+    "watch": "webpack --watch",
+    "test:integration": "npm run build && vscode-test",
+    "check": "npm run lint && npm test && npm run build",
+    "vscode:prepublish": "npm run check"
   },
   "devDependencies": {
-    "@types/vscode": "^1.125.0",
     "@types/mocha": "^10.0.10",
-    "@types/node": "24.x",
-    "eslint": "^10.5.0",
+    "@types/node": "^24.13.3",
+    "@types/vscode": "^1.125.0",
     "@vscode/test-cli": "^0.0.15",
-    "@vscode/test-electron": "^3.0.0"
+    "@vscode/test-electron": "^3.0.0",
+    "eslint": "^10.5.0",
+    "terser-webpack-plugin": "^5.6.1",
+    "webpack": "^5.108.4",
+    "webpack-cli": "^7.2.1"
   },
   "overrides": {
     "diff": "^8.0.4",
     "serialize-javascript": "^7.0.6"
+  },
+  "dependencies": {
+    "ignore": "^5.3.2"
+  },
+  "files": [
+    "dist/extension.js",
+    "media/**",
+    "Icons/**",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "docs/development.md"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "Directory tree generation requires a local filesystem."
+    },
+    "untrustedWorkspaces": {
+      "supported": true
+    }
   }
 }

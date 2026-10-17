@@ -3,3 +3,6 @@ node_modules
 *.vsix
 .env
 README_DEV.md
+dist/
+coverage/
+*.log
